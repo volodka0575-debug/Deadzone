@@ -206,13 +206,17 @@ func _draw():
     var H = size.y
     var s = g.scr
     var cx = W * 0.5 - 280.0
-    if s == "menu" or s == "ch2" or s == "help":
+    if s == "menu" or s == "ch2" or s == "help" or s == "loading":
         draw_rect(Rect2(0, 0, W, H), Color(0.03, 0.015, 0.02))
     elif g.player != null and s != "intro":
         hud()
         if s == "play" and touch_mode:
             touch_ui()
     match s:
+        "loading":
+            txt("ЗАГРУЗКА...", 0, H * 0.45, 40, Color(0.85, 0.8, 0.75), CEN, W)
+            bar(W * 0.5 - 250, H * 0.52, 500, 14, g.load_p, Color(0.75, 0.1, 0.12))
+            txt("Строим мёртвый район", 0, H * 0.52 + 50, 20, Color(0.6, 0.55, 0.5), CEN, W)
         "menu":
             txt("МЁРТВАЯ ЗОНА", 0, 150, 64, Color(0.8, 0.1, 0.12), CEN, W)
             txt("3D хоррор на выживание", 0, 195, 22, Color(0.6, 0.55, 0.5), CEN, W)

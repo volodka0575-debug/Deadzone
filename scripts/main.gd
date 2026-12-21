@@ -29,6 +29,7 @@ var w = null
 var player = null
 var ui
 var level = null
+var load_p = 0.0
 
 func _ready():
     randomize()
@@ -51,11 +52,16 @@ func say(t, d = 3.5):
 func new_game(intro = true):
     if level != null:
         level.queue_free()
+        level = null
+    player = null
+    scr = "loading"
+    load_p = 0.0
+    await get_tree().process_frame
     level = Node3D.new()
     add_child(level)
     w = WorldS.new()
     level.add_child(w)
-    w.build(self)
+    await w.build(self)
     player = PlayerS.new()
     level.add_child(player)
     player.setup(self, w)

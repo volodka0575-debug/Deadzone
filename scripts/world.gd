@@ -449,6 +449,11 @@ func build(main):
     blk.resize(G * G)
     blk.fill(0)
     rng.seed = 1337
+    var names = ["brick", "plaster", "concrete", "asphalt", "wood_floor", "tile", "metal", "rust", "plastic", "paper", "crate", "olive", "warning", "cloth", "skin", "leather", "label_bottle", "label_battery", "window", "window_lit", "bark", "screen", "blood"]
+    for i in range(names.size()):
+        Tex.get_tex(names[i])
+        g.load_p = 0.3 * i / names.size()
+        await get_tree().process_frame
     var we = WorldEnvironment.new()
     var env = Environment.new()
     env.background_mode = Environment.BG_COLOR
@@ -494,7 +499,10 @@ func build(main):
                 building(bx, bz, x0, z0, role, ni)
             else:
                 lot(x0, z0)
+        g.load_p = 0.3 + 0.07 * (bx + 1)
+        await get_tree().process_frame
     street_props()
+    await get_tree().process_frame
     for bx in range(6):
         for bz in range(6):
             var lp = cw(bx * 10 + 1, bz * 10 + 1)
@@ -512,10 +520,16 @@ func build(main):
                 add_child(l)
                 lamps.append(l)
     build_walls()
+    await get_tree().process_frame
     flush_deco()
+    g.load_p = 0.8
+    await get_tree().process_frame
     pf = field(cc(start.x), cc(start.z))
     for i in range(38):
         spawn(0, rand_free(28.0, start))
+        if i % 8 == 0:
+            g.load_p = 0.8 + 0.005 * i
+            await get_tree().process_frame
     for i in range(3):
         spawn(1, rand_free(40.0, start))
 

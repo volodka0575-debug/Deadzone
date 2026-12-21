@@ -192,7 +192,7 @@ static func px(n, u, v, x, y):
 static func get_tex(n):
     if cache.has(n):
         return cache[n]
-    var sz = 128 if n == "brick" else 64
+    var sz = 64 if n == "brick" else 48
     var img = Image.create(sz, sz, false, Image.FORMAT_RGBA8 if n == "blood" else Image.FORMAT_RGB8)
     for y in range(sz):
         for x in range(sz):
