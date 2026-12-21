@@ -90,8 +90,8 @@ func init(k, world, main):
     arm_l = make_arm(-0.38 * wd, shirt, skin, v == 3)
     arm_r = make_arm(0.38 * wd, shirt, skin, false)
     # legs
-    leg_l = make_leg(-0.13 * wd, pant, false, Vector3.ZERO, "cloth", 2.0)
-    leg_r = make_leg(0.13 * wd, pant, false, Vector3.ZERO, "cloth", 2.0)
+    leg_l = make_leg(-0.13 * wd, pant)
+    leg_r = make_leg(0.13 * wd, pant)
     scale = Vector3(sc, sc, sc)
     heading = randf() * TAU
     gt = randf_range(2.0, 10.0)
@@ -110,7 +110,7 @@ func make_arm(x, shirt, skin, short):
         w.part(a, w.sphm(0.06), Vector3(0, 0, -ln), Color(0.4, 0.03, 0.03))
     return a
 
-func make_leg(x, pant, false, Vector3.ZERO, "cloth", 2.0):
+func make_leg(x, pant):
     var l = Node3D.new()
     l.position = Vector3(x, 0.95, 0)
     add_child(l)
