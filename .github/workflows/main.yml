@@ -1,0 +1,102 @@
+name: Build Dead Zone
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: "4.3"
+
+jobs:
+  unpack:
+    name: Unpack zip
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack zip archives in repo root
+        run: |
+          shopt -s nullglob
+          for z in *.zip; do
+            echo "Unpacking $z"
+            unzip -o -q "$z" -x ".github/*" "__MACOSX/*"
+            rm -f "$z"
+          done
+          if [ ! -f project.godot ]; then
+            p=$(find . -maxdepth 3 -name project.godot | head -n1)
+            if [ -n "$p" ]; then
+              d=$(dirname "$p")
+              cp -a "$d"/. .
+              rm -rf "$d"
+            fi
+          fi
+          test -f project.godot || { echo "project.godot not found"; exit 1; }
+      - name: Commit unpacked project
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || { git commit -m "Auto-unpack project zip"; git push; }
+      - id: sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build ${{ matrix.name }}
+    needs: unpack
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Android
+            preset: Android Debug
+            mode: export-debug
+            dir: android
+            file: DeadZone.apk
+          - name: Windows
+            preset: Windows Desktop
+            mode: export-release
+            dir: windows
+            file: DeadZone.exe
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.unpack.outputs.sha }}
+      - name: Setup Godot templates
+        run: |
+          mkdir -v -p ~/.local/share/godot/export_templates/ ~/.config/
+          mv /root/.config/godot ~/.config/godot
+          mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+      - name: Import project
+        run: godot --headless --verbose --import || true
+      - name: Export
+        run: |
+          mkdir -v -p build/${{ matrix.dir }}
+          godot --headless --verbose --${{ matrix.mode }} "${{ matrix.preset }}" "$PWD/build/${{ matrix.dir }}/${{ matrix.file }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DeadZone-${{ matrix.name }}
+          path: build/${{ matrix.dir }}
+
+  release:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Dead Zone build ${{ github.run_number }}
+          files: |
+            out/**/*.apk
+            out/**/*.exe
